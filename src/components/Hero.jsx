@@ -14,8 +14,8 @@ function Hero() {
 
   return (
     <section className="bg-plantain">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-16 md:py-24 grid md:grid-cols-12 gap-10 items-center">
-        <div className="md:col-span-7">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-16 md:py-24 grid lg:grid-cols-12 gap-10 items-center">
+        <div className="lg:col-span-7">
           <h1 className="font-wide font-black text-[clamp(40px,5.4vw,84px)] leading-[0.92] tracking-tight text-ink mb-6">
             Skip the canteen queue.
           </h1>
@@ -25,7 +25,7 @@ function Hero() {
           <div className="flex flex-wrap items-center gap-4">
             <Link to={primary.to} className="btn-pepper text-lg">{primary.label}</Link>
             {!loggedIn && (
-              <a href="#vendors" className="font-semibold underline underline-offset-4 hover:text-pepper-dark">
+              <a href="#vendors" className="inline-flex items-center min-h-[44px] font-semibold underline underline-offset-4 hover:text-pepper-dark">
                 I sell food on campus
               </a>
             )}
@@ -33,8 +33,8 @@ function Hero() {
         </div>
 
         {/* A real piece of the product: what an order looks like */}
-        <div className="md:col-span-5" aria-hidden="true">
-          <div className="bg-white border-3 border-ink max-w-sm ml-auto rotate-[1.5deg]">
+        <div className="lg:col-span-5" aria-hidden="true">
+          <div className="bg-white border-3 border-ink max-w-sm lg:ml-auto rotate-[1.5deg]">
             <div className="flex justify-between items-center px-5 py-3 bg-ink text-plantain font-bold">
               <span>Your order</span>
               <span>Paid</span>

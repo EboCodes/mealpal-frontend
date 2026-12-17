@@ -44,8 +44,8 @@ function Navbar() {
   return (
     <header className="bg-white border-b-3 border-ink sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 flex justify-between items-center">
-        <Link to="/" className="font-wide font-black text-2xl tracking-tight" onClick={handleClose}>
-          MealPal
+        <Link to="/" className="flex items-center min-h-[44px]" onClick={handleClose}>
+          <img src="/meal.png" alt="MealPal" width="419" height="168" className="h-10 w-auto" />
         </Link>
 
         <nav
