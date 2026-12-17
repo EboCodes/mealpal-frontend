@@ -25,16 +25,16 @@ function OrderHistory() {
 
   return (
     <section className="py-16 px-4 min-h-screen bg-white">
-      <h2 className="text-3xl text-center font-bold text-red-500 mb-6">Order History</h2>
+      <h2 className="text-3xl text-center font-bold text-pepper mb-6">Order History</h2>
 
       {loading ? (
-        <p className="text-gray-500 text-center">Loading orders...</p>
+        <p className="text-ink-soft text-center">Loading orders...</p>
       ) : orders.length === 0 ? (
-        <p className="text-gray-500 text-center">No orders yet.</p>
+        <p className="text-ink-soft text-center">No orders yet.</p>
       ) : (
         orders.map((order, i) => (
-          <div key={i} className="bg-yellow-50 rounded-xl p-4 mb-4 shadow space-y-2">
-            <p className="text-gray-600">
+          <div key={i} className="bg-plantain-50 p-4 mb-4 border-2 border-ink space-y-2">
+            <p className="text-ink-soft">
               <span className="font-medium">Order Date:</span>{" "}
               {new Date(order.createdAt).toLocaleString()}
             </p>
@@ -52,18 +52,18 @@ function OrderHistory() {
 
             {order.delivery && (
               <>
-                <p className="text-yellow-700">
+                <p className="text-ink">
                   <span className="font-medium">📍 Address:</span>{" "}
                   {order.deliveryAddress || "N/A"}
                 </p>
-                <p className="text-yellow-700">
+                <p className="text-ink">
                   <span className="font-medium">📞 Phone:</span>{" "}
                   {order.phoneNumber || "N/A"}
                 </p>
               </>
             )}
 
-            <p className="text-gray-700">
+            <p className="text-ink-soft">
               <span className="font-medium">Delivery:</span>{" "}
               {order.delivery ? "Yes (₦300)" : "No"}
             </p>

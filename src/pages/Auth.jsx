@@ -106,19 +106,19 @@ function Auth() {
   };
 
   return (
-    <section className="min-h-screen flex items-center justify-center bg-yellow-50 px-4 py-10">
-      <div className="bg-white shadow-xl rounded-xl w-full max-w-md p-6">
+    <section className="min-h-screen flex items-center justify-center bg-plantain-50 px-4 py-10">
+      <div className="bg-white border-2 border-ink w-full max-w-md p-6">
         {/* Mode Switch */}
         <div className="flex justify-center mb-4 space-x-4">
           <button
             onClick={() => setMode("login")}
-            className={`py-1 px-3 rounded font-semibold ${!isSignup ? "bg-red-500 text-white" : "text-red-500"}`}
+            className={`py-1 px-3 font-semibold ${!isSignup ? "bg-pepper text-white" : "text-pepper"}`}
           >
             Sign In
           </button>
           <button
             onClick={() => setMode("signup")}
-            className={`py-1 px-3 rounded font-semibold ${isSignup ? "bg-red-500 text-white" : "text-red-500"}`}
+            className={`py-1 px-3 font-semibold ${isSignup ? "bg-pepper text-white" : "text-pepper"}`}
           >
             Sign Up
           </button>
@@ -128,13 +128,13 @@ function Auth() {
         <div className="flex justify-between mb-6 border-b pb-2">
           <button
             onClick={() => setUserType("user")}
-            className={`w-1/2 py-2 font-bold ${isStudent ? "text-red-600 border-b-4 border-red-600" : "text-gray-500"}`}
+            className={`w-1/2 py-2 font-bold ${isStudent ? "text-pepper border-b-4 border-pepper" : "text-ink-soft"}`}
           >
             Student
           </button>
           <button
             onClick={() => setUserType("vendor")}
-            className={`w-1/2 py-2 font-bold ${isVendor ? "text-red-600 border-b-4 border-red-600" : "text-gray-500"}`}
+            className={`w-1/2 py-2 font-bold ${isVendor ? "text-pepper border-b-4 border-pepper" : "text-ink-soft"}`}
           >
             Vendor
           </button>
@@ -148,7 +148,7 @@ function Auth() {
               value={form.name}
               onChange={handleChange}
               placeholder={isVendor ? "Business Name" : "Full Name"}
-              className="w-full px-4 py-2 border rounded"
+              className="field"
               required
             />
           )}
@@ -159,7 +159,7 @@ function Auth() {
             value={form.email}
             onChange={handleChange}
             placeholder="Email"
-            className="w-full px-4 py-2 border rounded"
+            className="field"
             required
           />
 
@@ -169,7 +169,7 @@ function Auth() {
             value={form.password}
             onChange={handleChange}
             placeholder="Password"
-            className="w-full px-4 py-2 border rounded"
+            className="field"
             required
           />
 
@@ -178,7 +178,7 @@ function Auth() {
               name="school"
               value={form.school}
               onChange={handleChange}
-              className="w-full px-4 py-2 border rounded"
+              className="field"
               required
             >
               <option value="">Select Your School</option>
@@ -191,7 +191,7 @@ function Auth() {
           )}
 
           {isSignup && isVendor && (
-            <div className="bg-yellow-100 p-3 text-sm rounded border border-yellow-300 text-yellow-800">
+            <div className="bg-plantain-100 p-3 text-sm border border-ink text-ink">
               ⚠️ Vendors must pay a <strong>₦3,000 registration fee</strong> to activate their account.
               Payment step will follow after submitting this form (Payment system not integrated yet).
             </div>
@@ -199,9 +199,7 @@ function Auth() {
 
           <button
             type="submit"
-            className={`w-full bg-red-500 text-white py-2 rounded hover:bg-red-600 transition ${
-              loading ? "opacity-60 cursor-not-allowed" : ""
-            }`}
+            className={`btn-pepper w-full ${ loading ? "opacity-60 cursor-not-allowed" : "" }`}
             disabled={loading}
           >
             {loading

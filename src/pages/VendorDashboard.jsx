@@ -252,16 +252,16 @@ function VendorDashboard() {
   };
 
   if (loading) {
-    return <p className="text-center mt-20 text-gray-500">Loading Dashboard...</p>;
+    return <p className="text-center mt-20 text-ink-soft">Loading Dashboard...</p>;
   }
 
   return (
     <section className="min-h-screen bg-white py-16 px-4">
       <div className="max-w-4xl mx-auto">
-        <h2 className="text-3xl font-bold text-red-500 mb-6">{vendorName}'s Dashboard</h2>
+        <h2 className="text-3xl font-bold text-pepper mb-6">{vendorName}'s Dashboard</h2>
         
         {/* 🧑🏽‍🍳 Profile Section */}
-        <div className="bg-white border border-yellow-200 p-6 rounded-xl shadow mb-10">
+        <div className="bg-white border border-ink p-6 border-2 border-ink mb-10">
           <h3 className="text-xl font-semibold mb-4">Vendor Profile</h3>
           <textarea
             name="description"
@@ -269,20 +269,20 @@ function VendorDashboard() {
             onChange={handleProfileChange}
             rows={3}
             placeholder="Describe your food service..."
-            className="w-full border px-3 py-2 rounded mb-4"
+            className="w-full border px-3 py-2 mb-4"
           />
           <input type="file" name="coverImage" onChange={handleProfileChange} accept="image/*" />
           {coverPreview && (
             <img
               src={coverPreview}
               alt="Cover Preview"
-              className="w-full h-40 object-cover rounded mt-4"
+              className="w-full h-40 object-cover mt-4"
             />
           )}
           <button
             onClick={handleSaveProfile}
             disabled={isSavingProfile}
-            className="mt-4 bg-red-500 text-white py-2 px-6 rounded hover:bg-red-600 transition"
+            className="mt-4 bg-pepper text-white py-2 px-6 hover:bg-pepper-dark transition"
           >
             {isSavingProfile ? "Saving..." : "Save Profile"}
           </button>
@@ -291,7 +291,7 @@ function VendorDashboard() {
         {/* 🍽️ Meal Upload/Edit Form */}
         <form
           onSubmit={handleAddOrEditMeal}
-          className="bg-yellow-50 p-6 rounded shadow mb-10 space-y-4"
+          className="bg-plantain-50 p-6 border-2 border-ink mb-10 space-y-4"
         >
           <h3 className="text-xl font-semibold mb-2">
             {form.editingId ? "Edit Meal" : "Upload a New Meal"}
@@ -302,7 +302,7 @@ function VendorDashboard() {
             value={form.name}
             onChange={handleMealChange}
             placeholder="Meal Name"
-            className="w-full px-4 py-2 border rounded"
+            className="field"
             required
           />
           <input
@@ -311,7 +311,7 @@ function VendorDashboard() {
             value={form.price}
             onChange={handleMealChange}
             placeholder="Price (₦)"
-            className="w-full px-4 py-2 border rounded"
+            className="field"
             required
           />
           <input
@@ -319,20 +319,20 @@ function VendorDashboard() {
             name="imageFile"
             accept="image/*"
             onChange={handleMealChange}
-            className="w-full px-4 py-2 border rounded"
+            className="field"
             required={!form.editingId} // Make required only for new meals
           />
           {previewURL && (
             <img
               src={previewURL}
               alt="Preview"
-              className="w-40 h-40 object-cover rounded border"
+              className="w-40 h-40 object-cover border"
             />
           )}
           <button
             type="submit"
             disabled={isSubmittingMeal}
-            className="w-full bg-red-500 text-white py-2 rounded hover:bg-red-600 transition"
+            className="w-full bg-pepper text-white py-2 hover:bg-pepper-dark transition"
           >
             {form.editingId ? "Update Meal" : isSubmittingMeal ? "Uploading..." : "Add Meal"}
           </button>
@@ -341,28 +341,28 @@ function VendorDashboard() {
         {/* 🍽️ Uploaded Meals */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-12">
           {meals.length === 0 ? (
-            <p className="text-gray-500 italic">No meals uploaded yet.</p>
+            <p className="text-ink-soft italic">No meals uploaded yet.</p>
           ) : (
             meals.map((meal) => (
-              <div key={meal._id} className="bg-yellow-100 p-4 rounded shadow relative">
+              <div key={meal._id} className="bg-plantain-100 p-4 border-2 border-ink relative">
                 <img
                   src={meal.img || meal.imageURL}
                   alt={meal.name}
-                  className="w-full h-40 object-cover rounded"
+                  className="w-full h-40 object-cover"
                 />
                 <h4 className="text-lg font-bold mt-2">{meal.name}</h4>
-                <p className="text-sm text-gray-600">Vendor: {meal.vendor?.name || vendorName}</p>
-                <p className="text-red-500 font-semibold">₦{meal.price}</p>
+                <p className="text-sm text-ink-soft">Vendor: {meal.vendor?.name || vendorName}</p>
+                <p className="text-pepper font-semibold">₦{meal.price}</p>
                 <div className="flex justify-end mt-2 gap-2">
                   <button
                     onClick={() => handleEditMeal(meal)}
-                    className="text-sm px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition"
+                    className="text-sm px-3 py-1 bg-blue-500 text-white hover:bg-blue-600 transition"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDeleteMeal(meal._id)}
-                    className="text-sm px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition"
+                    className="text-sm px-3 py-1 bg-pepper text-white hover:bg-pepper-dark transition"
                   >
                     Delete
                   </button>

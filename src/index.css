@@ -1,3 +1,29 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body { @apply bg-white text-ink font-sans; font-size: 17px; }
+  :focus-visible { outline: 3px solid #161616; outline-offset: 3px; }
+  ::selection { background: #ffd23f; color: #161616; }
+}
+
+@layer components {
+  /* Wide cut of Archivo for headlines: the canteen-ticket voice */
+  .font-wide { font-stretch: 125%; font-variation-settings: "wdth" 125; }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 font-bold border-3 border-ink transition;
+    transition-property: background-color, color, transform;
+    transition-duration: 160ms;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-pepper { @apply btn bg-pepper text-white hover:bg-pepper-dark; }
+  .btn-ink { @apply btn bg-ink text-plantain hover:bg-black; }
+  .btn-plain { @apply btn bg-white text-ink hover:bg-plantain-50; }
+  .field { @apply w-full px-4 py-3 border-2 border-ink bg-white text-ink placeholder:text-ink-soft focus:outline-none focus:bg-plantain-50; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}

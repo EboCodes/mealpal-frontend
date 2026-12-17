@@ -66,12 +66,12 @@ function VendorOrders({ vendorName }) {
 
   return (
     <section className="p-6 bg-white">
-      <h2 className="text-2xl font-bold text-red-500 mb-4">{vendorName}’s Orders</h2>
+      <h2 className="text-2xl font-bold text-pepper mb-4">{vendorName}’s Orders</h2>
 
       {loading ? (
-        <p className="text-gray-500 italic">Loading orders...</p>
+        <p className="text-ink-soft italic">Loading orders...</p>
       ) : orders.length === 0 ? (
-        <p className="text-gray-600 italic">No orders yet</p>
+        <p className="text-ink-soft italic">No orders yet</p>
       ) : (
         <>
           <div className="mb-6 text-green-600 font-medium">
@@ -79,10 +79,10 @@ function VendorOrders({ vendorName }) {
           </div>
 
           {orders.map((order, idx) => (
-            <div key={order._id} className="mb-4 p-4 border rounded shadow bg-gray-50">
+            <div key={order._id} className="mb-4 p-4 border border-2 border-ink bg-gray-50">
               <h4 className="font-semibold mb-2">
                 Order #{idx + 1} –{" "}
-                <span className="text-sm text-gray-500">
+                <span className="text-sm text-ink-soft">
                   {new Date(order.createdAt).toLocaleString()}
                 </span>
               </h4>
@@ -97,20 +97,20 @@ function VendorOrders({ vendorName }) {
                   ))}
               </ul>
 
-              <div className="text-sm text-gray-700 mb-1">
+              <div className="text-sm text-ink-soft mb-1">
                 Delivery: {order.delivery ? "Yes" : "No"}
               </div>
               {order.delivery && (
                 <>
-                  <div className="text-sm text-gray-700">📍 {order.deliveryAddress || "N/A"}</div>
-                  <div className="text-sm text-gray-700">📞 {order.phoneNumber || "N/A"}</div>
+                  <div className="text-sm text-ink-soft">📍 {order.deliveryAddress || "N/A"}</div>
+                  <div className="text-sm text-ink-soft">📞 {order.phoneNumber || "N/A"}</div>
                 </>
               )}
 
               <div className="mt-3 flex items-center gap-2">
                 <span className="text-sm font-medium">Status:</span>
                 <select
-                  className="text-sm border rounded px-2 py-1"
+                  className="text-sm border px-2 py-1"
                   value={order.status}
                   onChange={(e) => handleStatusChange(order._id, e.target.value)}
                 >

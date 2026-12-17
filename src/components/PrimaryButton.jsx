@@ -4,7 +4,7 @@ function PrimaryButton({ children, onClick, type = "button", disabled = false })
       onClick={onClick}
       type={type}
       disabled={disabled}
-      className={`bg-red-500 text-white py-2 px-4 rounded hover:bg-red-600 transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed`}
+      className={`bg-pepper text-white py-2 px-4 hover:bg-pepper-dark transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed`}
     >
       {children}
     </button>

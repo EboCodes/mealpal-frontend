@@ -91,120 +91,97 @@ function FeaturedMeals() {
     navigate(`/vendor/${encodeURIComponent(vendorName)}`);
   };
 
+  const Shell = ({ children }) => (
+    <section className="bg-plantain-50" id="meals">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-20 md:py-28">
+        <h2 className="font-wide font-black text-4xl md:text-6xl tracking-tight mb-10">
+          {school ? `Popular at ${school}` : "Popular on campus"}
+        </h2>
+        {children}
+      </div>
+    </section>
+  );
+
   if (loading) {
     return (
-      <section className="py-16 px-4 bg-yellow-50 text-center" id="meals">
-        <h2 className="text-3xl font-bold text-red-500 mb-6">Featured Meals</h2>
-        <div className="flex justify-center items-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-500"></div>
-          <p className="text-gray-500 ml-3">Loading featured meals...</p>
-        </div>
-      </section>
+      <Shell>
+        <p className="text-lg text-ink-soft" role="status">Loading today's meals…</p>
+      </Shell>
     );
   }
 
   if (error) {
     return (
-      <section className="py-16 px-4 bg-yellow-50 text-center" id="meals">
-        <h2 className="text-3xl font-bold text-red-500 mb-6">Featured Meals</h2>
-        <div className="text-center">
-          <p className="text-red-500 mb-4">{error}</p>
-          {!user && (
-            <Link
-              to="/auth"
-              className="inline-block bg-red-500 text-white font-semibold px-6 py-3 rounded hover:bg-red-600 transition"
-            >
-              Login to View Meals
-            </Link>
-          )}
-        </div>
-      </section>
+      <Shell>
+        {!user ? (
+          <div className="border-3 border-ink bg-white p-8 md:p-10 max-w-2xl">
+            <p className="text-2xl font-bold mb-2">Pick your school to see what's cooking.</p>
+            <p className="text-lg text-ink-soft mb-6">Menus and prices are different on every campus, so log in or sign up first.</p>
+            <Link to="/auth" className="btn-pepper">Log in or sign up</Link>
+          </div>
+        ) : (
+          <p className="text-lg text-pepper-dark font-semibold" role="alert">
+            We couldn't load meals right now. Refresh the page to try again.
+          </p>
+        )}
+      </Shell>
     );
   }
 
   return (
-    <section className="py-16 px-4 bg-yellow-50 text-center" id="meals">
-      <h2 className="text-3xl font-bold text-red-500 mb-6">Featured Meals</h2>
-
+    <Shell>
       {meals.length === 0 ? (
-        <div className="text-center">
-          <p className="text-gray-500 mb-4">No featured meals yet.</p>
-          <Link
-            to="/meals"
-            className="inline-block bg-red-500 text-white font-semibold px-6 py-3 rounded hover:bg-red-600 transition"
-          >
-            Browse All Meals
-          </Link>
+        <div>
+          <p className="text-lg text-ink-soft mb-6">No featured meals yet at your school.</p>
+          <Link to="/meals" className="btn-pepper">Browse all meals</Link>
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mb-8 max-w-6xl mx-auto">
+          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
             {meals.map((meal) => {
-              // 🔧 FIX: Add validation for each meal object
               if (!meal || !meal._id) {
                 console.warn("Invalid meal object:", meal);
                 return null;
               }
 
               return (
-                <div
-                  key={meal._id}
-                  className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow"
-                >
-                  <img
-                    src={meal.img || "https://via.placeholder.com/400x300.png?text=Meal+Image"}
-                    alt={meal.name || "Meal"}
-                    className="w-full h-48 object-cover"
-                  />
-                  <div className="p-4">
-                    <h3 className="text-lg font-semibold text-gray-800 mb-2">
-                      {meal.name || "Unknown Meal"}
-                    </h3>
-                    
-                    {/* 🔧 FIX: Vendor Info with proper null checks */}
+                <li key={meal._id} className="bg-white border-3 border-ink flex flex-col">
+                  <div className="aspect-[4/3] bg-plantain-100 overflow-hidden border-b-3 border-ink">
+                    {meal.img ? (
+                      <img src={meal.img} alt={meal.name || "Meal"} loading="lazy" className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center font-wide font-black text-3xl text-ink/30 p-4 text-center">
+                        {meal.name || "Meal"}
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-5 flex flex-col gap-3 flex-1">
+                    <div className="flex justify-between items-start gap-4">
+                      <h3 className="text-xl font-bold leading-tight">{meal.name || "Unknown meal"}</h3>
+                      <span className="font-wide font-black text-xl whitespace-nowrap">₦{Number(meal.price || 0).toLocaleString("en-NG")}</span>
+                    </div>
                     <button
                       onClick={() => handleVendorClick(meal.vendor?.name)}
-                      className="text-sm text-red-500 hover:underline mb-2 block"
+                      className="self-start text-left font-semibold underline underline-offset-4 hover:text-pepper-dark disabled:no-underline disabled:text-ink-soft"
                       disabled={!meal.vendor?.name}
                     >
-                      by {meal.vendor?.name || "Unknown Vendor"}
+                      {meal.vendor?.name || "Unknown vendor"}
                     </button>
-                    
-                    <div className="flex justify-between items-center mb-3">
-                      <span className="text-lg font-bold text-red-500">
-                        ₦{meal.price || 0}
-                      </span>
-                      <span className="text-xs text-gray-500">
-                        {(meal.purchaseCount || 0) > 0 
-                          ? `Ordered ${meal.purchaseCount} times` 
-                          : "New!"
-                        }
-                      </span>
-                    </div>
-                    
-                    <button
-                      onClick={() => handleAddToCart(meal)}
-                      className="w-full bg-red-500 text-white font-medium py-2 rounded hover:bg-red-600 transition-colors"
-                    >
-                      Add to Cart
+                    <p className="text-sm text-ink-soft">
+                      {(meal.purchaseCount || 0) > 0 ? `Ordered ${meal.purchaseCount} times` : "New on the menu"}
+                    </p>
+                    <button onClick={() => handleAddToCart(meal)} className="btn-pepper mt-auto w-full">
+                      Add to cart
                     </button>
                   </div>
-                </div>
+                </li>
               );
-            }).filter(Boolean)} {/* Remove null entries */}
-          </div>
-
-          <div className="text-center">
-            <Link
-              to="/meals"
-              className="inline-block bg-red-500 text-white font-semibold px-6 py-3 rounded hover:bg-red-600 transition"
-            >
-              Browse All Meals
-            </Link>
-          </div>
+            }).filter(Boolean)}
+          </ul>
+          <Link to="/meals" className="btn-plain">Browse all meals</Link>
         </>
       )}
-    </section>
+    </Shell>
   );
 }
 

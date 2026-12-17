@@ -9,12 +9,12 @@ function RatingStars({ value = 4.0 }) {
   const fullStars = Math.floor(value);
   const hasHalf = value % 1 >= 0.5;
   return (
-    <div className="flex items-center gap-1 text-yellow-500 text-sm">
+    <div className="flex items-center gap-1 text-ink text-sm">
       {[...Array(fullStars)].map((_, i) => (
         <span key={i}>★</span>
       ))}
       {hasHalf && <span>☆</span>}
-      <span className="text-gray-500 ml-1">({value.toFixed(1)})</span>
+      <span className="text-ink-soft ml-1">({value.toFixed(1)})</span>
     </div>
   );
 }
@@ -70,8 +70,8 @@ function Meals() {
     });
 
   return (
-    <section className="py-16 px-4 bg-yellow-50 text-center">
-      <h2 className="text-3xl font-bold text-red-500 mb-6">Meals</h2>
+    <section className="py-16 px-4 bg-plantain-50 text-center">
+      <h2 className="text-3xl font-bold text-pepper mb-6">Meals</h2>
 
       {/* 🔍 Search Input */}
       <div className="mb-4 max-w-md mx-auto">
@@ -80,7 +80,7 @@ function Meals() {
           placeholder="Search meals or vendors..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-full px-4 py-2 border border-gray-300 rounded shadow-sm"
+          className="w-full px-4 py-2 border border-gray-300 border-2 border-ink"
         />
       </div>
 
@@ -89,7 +89,7 @@ function Meals() {
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value)}
-          className="w-full px-4 py-2 border border-gray-300 rounded shadow-sm text-gray-700"
+          className="w-full px-4 py-2 border border-gray-300 border-2 border-ink text-ink-soft"
         >
           <option value="">Sort by: Latest</option>
           <option value="price-asc">Price: Low → High</option>
@@ -105,7 +105,7 @@ function Meals() {
           const vendorName = meal.vendor?.name || "Unknown Vendor";
           
           return (
-            <div key={meal._id || i} className="relative bg-white rounded-xl shadow hover:shadow-lg transition overflow-hidden">
+            <div key={meal._id || i} className="relative bg-white border-2 border-ink transition overflow-hidden">
               <button
                 onClick={() => toggleFavorite(meal)}
                 className="absolute top-3 right-3 text-xl"
@@ -118,7 +118,7 @@ function Meals() {
                 className="w-full h-48 object-cover"
               />
               <div className="p-4 text-left">
-                <h3 className="text-xl font-semibold text-gray-800">{meal.name}</h3>
+                <h3 className="text-xl font-semibold text-ink">{meal.name}</h3>
                 <div className="flex justify-between items-center mb-2">
                   <span
                     onClick={() => {
@@ -129,14 +129,14 @@ function Meals() {
                         navigate(`/vendor/${encodeURIComponent(vendorName)}`);
                       }
                     }}
-                    className="text-sm text-red-500 hover:underline cursor-pointer"
+                    className="text-sm text-pepper hover:underline cursor-pointer"
                   >
                     {vendorName}
                   </span>
                   <RatingStars value={meal.rating || 4.0} />
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="font-bold text-red-500">₦{meal.price}</span>
+                  <span className="font-bold text-pepper">₦{meal.price}</span>
                   <button
                     onClick={() => {
                       if (!user) {
@@ -145,7 +145,7 @@ function Meals() {
                         addToCart(meal);
                       }
                     }}
-                    className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 text-sm"
+                    className="bg-pepper text-white px-4 py-2 hover:bg-pepper-dark text-sm"
                   >
                     Order Now
                   </button>
@@ -156,7 +156,7 @@ function Meals() {
         })}
 
         {filteredMeals.length === 0 && (
-          <p className="col-span-full text-gray-500 italic">
+          <p className="col-span-full text-ink-soft italic">
             No meals match your search.
           </p>
         )}

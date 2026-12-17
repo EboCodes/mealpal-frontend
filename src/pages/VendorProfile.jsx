@@ -114,7 +114,7 @@ function VendorProfile() {
     return (
       <div className="py-16 px-4 bg-white text-center min-h-screen">
         <div className="max-w-3xl mx-auto">
-          <p className="text-gray-500">Loading vendor profile...</p>
+          <p className="text-ink-soft">Loading vendor profile...</p>
         </div>
       </div>
     );
@@ -124,10 +124,10 @@ function VendorProfile() {
     return (
       <div className="py-16 px-4 bg-white text-center min-h-screen">
         <div className="max-w-3xl mx-auto">
-          <p className="text-red-500">Error loading vendor profile: {error}</p>
+          <p className="text-pepper">Error loading vendor profile: {error}</p>
           <button 
             onClick={fetchVendorData}
-            className="mt-4 bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+            className="mt-4 bg-pepper text-white px-4 py-2 hover:bg-pepper-dark"
           >
             Try Again
           </button>
@@ -145,12 +145,12 @@ function VendorProfile() {
             `https://images.unsplash.com/photo-1507048331197-7d4ac70811cf?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8Y29va2luZ3xlbnwwfHwwfHx8MA%3D%3D`
           }
           alt={vendorName}
-          className="w-full h-48 object-cover rounded-xl shadow"
+          className="w-full h-48 object-cover border-2 border-ink"
         />
-        <h2 className="text-3xl font-bold text-red-500 mt-4">
+        <h2 className="text-3xl font-bold text-pepper mt-4">
           {vendorInfo?.name || vendorName}'s Profile
         </h2>
-        <p className="text-gray-600 mb-2 italic">
+        <p className="text-ink-soft mb-2 italic">
           {vendorInfo?.description ||
             `Delicious meals by ${vendorName}. Enjoy tasty student-friendly dishes!`}
         </p>
@@ -163,9 +163,7 @@ function VendorProfile() {
               <button
                 key={star}
                 onClick={() => handleRate(star)}
-                className={`text-3xl ${
-                  rating >= star ? "text-yellow-400" : "text-gray-300"
-                } hover:text-yellow-300 transition-colors`}
+                className={`text-3xl ${ rating >= star ? "text-pepper" : "text-ink/20" } hover:text-pepper transition-colors`}
               >
                 ★
               </button>
@@ -175,7 +173,7 @@ function VendorProfile() {
             <p className="mt-2 text-green-600 font-medium">Thanks for rating!</p>
           )}
           {vendorInfo?.averageRating !== undefined && (
-            <p className="mt-1 text-sm text-gray-600">
+            <p className="mt-1 text-sm text-ink-soft">
               Average Rating: ⭐ {vendorInfo.averageRating.toFixed(1)}/5
             </p>
           )}
@@ -184,7 +182,7 @@ function VendorProfile() {
 
       {/* 🍽 Meals */}
       <div className="max-w-6xl mx-auto">
-        <h3 className="text-2xl font-bold text-red-500 mb-6">
+        <h3 className="text-2xl font-bold text-pepper mb-6">
           Meals by {vendorInfo?.name || vendorName}
         </h3>
 
@@ -193,7 +191,7 @@ function VendorProfile() {
             {meals.map((meal) => (
               <div
                 key={meal._id}
-                className="bg-yellow-50 rounded-xl shadow hover:shadow-lg transition overflow-hidden"
+                className="bg-plantain-50 border-2 border-ink transition overflow-hidden"
               >
                 <img
                   src={meal.img || meal.imageURL}
@@ -201,16 +199,16 @@ function VendorProfile() {
                   className="w-full h-48 object-cover"
                 />
                 <div className="p-4 text-left">
-                  <h3 className="text-xl font-semibold text-gray-800">
+                  <h3 className="text-xl font-semibold text-ink">
                     {meal.name}
                   </h3>
-                  <p className="text-sm text-gray-600 mb-2">
+                  <p className="text-sm text-ink-soft mb-2">
                     by {meal.vendor?.name || vendorName}
                   </p>
-                  <span className="font-bold text-red-500">₦{meal.price}</span>
+                  <span className="font-bold text-pepper">₦{meal.price}</span>
                   <button
                     onClick={() => addToCart(meal)}
-                    className="block w-full mt-3 bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 text-sm"
+                    className="block w-full mt-3 bg-pepper text-white px-4 py-2 hover:bg-pepper-dark text-sm"
                   >
                     Order Now
                   </button>
@@ -219,7 +217,7 @@ function VendorProfile() {
             ))}
           </div>
         ) : (
-          <p className="text-gray-500 italic">No meals available from this vendor.</p>
+          <p className="text-ink-soft italic">No meals available from this vendor.</p>
         )}
       </div>
     </section>
