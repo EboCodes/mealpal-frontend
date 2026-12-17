@@ -2,22 +2,8 @@ import { useCart } from '../context/CartContext';
 import { useFavorites } from '../context/FavoritesContext';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-const fallbackImage = "https://via.placeholder.com/400x300.png?text=Meal+Image";
-
-function RatingStars({ value = 4.0 }) {
-  const fullStars = Math.floor(value);
-  const hasHalf = value % 1 >= 0.5;
-  return (
-    <div className="flex items-center gap-1 text-ink text-sm">
-      {[...Array(fullStars)].map((_, i) => (
-        <span key={i}>★</span>
-      ))}
-      {hasHalf && <span>☆</span>}
-      <span className="text-ink-soft ml-1">({value.toFixed(1)})</span>
-    </div>
-  );
-}
+import { API_BASE } from "../utils/config";
+import { Page, PageHead, Body, Empty, MealCard } from "./ui/kit";
 
 function Meals() {
   const { addToCart } = useCart();
@@ -25,6 +11,7 @@ function Meals() {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("");
   const [meals, setMeals] = useState([]);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem("user"));
 
@@ -39,7 +26,7 @@ function Meals() {
         }
 
         const res = await fetch(
-          `https://mealpal-backend-emoq.onrender.com/api/meals?school=${school}`
+          `${API_BASE}/api/meals?school=${school}`
         );
 
         if (!res.ok) throw new Error("Meal fetch failed");
@@ -49,6 +36,8 @@ function Meals() {
       } catch (err) {
         console.error("Failed to fetch meals:", err);
         setMeals([]);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -70,98 +59,58 @@ function Meals() {
     });
 
   return (
-    <section className="py-16 px-4 bg-plantain-50 text-center">
-      <h2 className="text-3xl font-bold text-pepper mb-6">Meals</h2>
+    <Page tint>
+      <PageHead title="Today's meals" sub={user?.school ? `Cooking now at ${user.school}. Add what you want and pay ahead.` : "Add what you want and pay ahead."} />
+      <Body>
+        <div className="flex flex-col sm:flex-row gap-3 mb-10">
+          <label className="flex-1">
+            <span className="sr-only">Search meals or vendors</span>
+            <input
+              type="search"
+              placeholder="Search meals or vendors"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="field"
+            />
+          </label>
+          <label className="sm:w-64">
+            <span className="sr-only">Sort meals</span>
+            <select value={sort} onChange={(e) => setSort(e.target.value)} className="field">
+              <option value="">Newest first</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+            </select>
+          </label>
+        </div>
 
-      {/* 🔍 Search Input */}
-      <div className="mb-4 max-w-md mx-auto">
-        <input
-          type="text"
-          placeholder="Search meals or vendors..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="w-full px-4 py-2 border border-gray-300 border-2 border-ink"
-        />
-      </div>
-
-      {/* 🔽 Sort Dropdown */}
-      <div className="mb-10 max-w-md mx-auto">
-        <select
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-          className="w-full px-4 py-2 border border-gray-300 border-2 border-ink text-ink-soft"
-        >
-          <option value="">Sort by: Latest</option>
-          <option value="price-asc">Price: Low → High</option>
-          <option value="price-desc">Price: High → Low</option>
-        </select>
-      </div>
-
-      {/* 🧾 Meals Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-        {filteredMeals.map((meal, i) => {
-          // 🔧 FIX: Use meal._id for favorites comparison instead of name
-          const isFav = favorites.some((fav) => fav._id === meal._id);
-          const vendorName = meal.vendor?.name || "Unknown Vendor";
-          
-          return (
-            <div key={meal._id || i} className="relative bg-white border-2 border-ink transition overflow-hidden">
-              <button
-                onClick={() => toggleFavorite(meal)}
-                className="absolute top-3 right-3 text-xl"
-              >
-                {isFav ? "❤️" : "🤍"}
-              </button>
-              <img
-                src={meal.img || fallbackImage}
-                alt={meal.name}
-                className="w-full h-48 object-cover"
-              />
-              <div className="p-4 text-left">
-                <h3 className="text-xl font-semibold text-ink">{meal.name}</h3>
-                <div className="flex justify-between items-center mb-2">
-                  <span
-                    onClick={() => {
-                      if (!user) {
-                        navigate("/auth");
-                      } else {
-                        // 🔧 FIX: Navigate using vendor NAME instead of ID
-                        navigate(`/vendor/${encodeURIComponent(vendorName)}`);
-                      }
-                    }}
-                    className="text-sm text-pepper hover:underline cursor-pointer"
-                  >
-                    {vendorName}
-                  </span>
-                  <RatingStars value={meal.rating || 4.0} />
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="font-bold text-pepper">₦{meal.price}</span>
-                  <button
-                    onClick={() => {
-                      if (!user) {
-                        navigate("/auth");
-                      } else {
-                        addToCart(meal);
-                      }
-                    }}
-                    className="bg-pepper text-white px-4 py-2 hover:bg-pepper-dark text-sm"
-                  >
-                    Order Now
-                  </button>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-
-        {filteredMeals.length === 0 && (
-          <p className="col-span-full text-ink-soft italic">
-            No meals match your search.
-          </p>
+        {loading ? (
+          <p className="text-lg text-ink-soft" role="status">Loading today's meals…</p>
+        ) : filteredMeals.length === 0 ? (
+          <Empty
+            title={meals.length ? "Nothing matches that search." : "No meals listed yet."}
+            body={meals.length ? "Try a meal or vendor name." : "Vendors at your school haven't added their menus. Check back at lunchtime."}
+          />
+        ) : (
+          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredMeals.map((meal, i) => {
+              const isFav = favorites.some((fav) => fav._id === meal._id);
+              const vendorName = meal.vendor?.name || "Unknown vendor";
+              return (
+                <MealCard
+                  key={meal._id || i}
+                  meal={meal}
+                  vendorName={vendorName}
+                  onVendor={() => (!user ? navigate("/auth") : navigate(`/vendor/${encodeURIComponent(vendorName)}`))}
+                  onAdd={() => (!user ? navigate("/auth") : addToCart(meal))}
+                  fav={isFav}
+                  onFav={() => toggleFavorite(meal)}
+                />
+              );
+            })}
+          </ul>
         )}
-      </div>
-    </section>
+      </Body>
+    </Page>
   );
 }
 

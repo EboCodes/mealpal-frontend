@@ -3,28 +3,15 @@ import { createContext, useContext, useState, useEffect } from "react";
 const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
-  const [cart, setCart] = useState([]);
-
-  // 🔧 FIX: Load cart from localStorage with better error handling
-  useEffect(() => {
+  // Read saved data once, when the state is created, so a first save of [] can never overwrite it
+  const [cart, setCart] = useState(() => {
     try {
-      const savedCart = localStorage.getItem("cart");
-      if (savedCart) {
-        const parsedCart = JSON.parse(savedCart);
-        // 🔧 Validate that it's actually an array
-        if (Array.isArray(parsedCart)) {
-          setCart(parsedCart);
-        } else {
-          console.warn("Invalid cart data in localStorage, clearing...");
-          localStorage.removeItem("cart");
-        }
-      }
-    } catch (error) {
-      console.error("Error loading cart from localStorage:", error);
-      // Clear corrupted data
-      localStorage.removeItem("cart");
+      const saved = JSON.parse(localStorage.getItem("cart"));
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
     }
-  }, []);
+  });
 
   // 🔧 FIX: Save cart to localStorage with validation
   useEffect(() => {

@@ -3,19 +3,15 @@ import { createContext, useContext, useState, useEffect } from "react";
 const FavoritesContext = createContext();
 
 export const FavoritesProvider = ({ children }) => {
-  const [favorites, setFavorites] = useState([]);
-
-  // 🔧 Load favorites from localStorage on component mount
-  useEffect(() => {
+  // Read saved data once, when the state is created, so a first save of [] can never overwrite it
+  const [favorites, setFavorites] = useState(() => {
     try {
-      const savedFavorites = localStorage.getItem("favorites");
-      if (savedFavorites) {
-        setFavorites(JSON.parse(savedFavorites));
-      }
-    } catch (error) {
-      console.error("Error loading favorites from localStorage:", error);
+      const saved = JSON.parse(localStorage.getItem("favorites"));
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
     }
-  }, []);
+  });
 
   // 🔧 Save favorites to localStorage whenever favorites change
   useEffect(() => {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import { API_BASE } from "../utils/config";
 
 function FeaturedMeals() {
   const [meals, setMeals] = useState([]);
@@ -35,7 +36,7 @@ function FeaturedMeals() {
         }
 
         const res = await fetch(
-          `https://mealpal-backend-emoq.onrender.com/api/meals/featured?school=${encodeURIComponent(school)}`
+          `${API_BASE}/api/meals/featured?school=${encodeURIComponent(school)}`
         );
         
         if (!res.ok) {
@@ -43,7 +44,6 @@ function FeaturedMeals() {
         }
         
         const data = await res.json();
-        console.log("Featured meals data:", data); // Debug log
         
         // 🔧 FIX: Add validation for response structure
         if (data && Array.isArray(data.meals)) {

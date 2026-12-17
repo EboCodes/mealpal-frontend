@@ -2,6 +2,9 @@ import { useState, useEffect } from "react";
 import VendorOrders from "./VendorOrders";
 import toast from "react-hot-toast";
 import { authFetch } from "../utils/api";
+import { API_BASE } from "../utils/config";
+import { Link } from "react-router-dom";
+import { Page, PageHead, Body, Empty, Loading, MealImage, naira } from "../components/ui/kit";
 
 function VendorDashboard() {
   const user = JSON.parse(localStorage.getItem("user"));
@@ -35,9 +38,6 @@ function VendorDashboard() {
   const [isSubmittingMeal, setIsSubmittingMeal] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // Debug: Log the user object to see what we're working with
-  console.log("Current user object:", user);
-  console.log("Extracted user ID from token:", userId);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -51,13 +51,13 @@ function VendorDashboard() {
           return;
         }
 
-        const mealRes = await fetch(`https://mealpal-backend-emoq.onrender.com/api/meals?school=${school}&limit=100`);
+        const mealRes = await fetch(`${API_BASE}/api/meals?school=${school}&limit=100`);
         const mealsData = await mealRes.json();
         
         // Filter meals by vendor ID instead of vendor name
         setMeals((mealsData.meals || []).filter((m) => m.vendor === userId || m.vendor?._id === userId));
 
-        const profileRes = await fetch(`https://mealpal-backend-emoq.onrender.com/api/vendor/${vendorName}`);
+        const profileRes = await fetch(`${API_BASE}/api/vendor/${vendorName}`);
         const profileData = await profileRes.json();
         if (profileRes.ok && profileData) {
           setProfile({
@@ -97,7 +97,7 @@ function VendorDashboard() {
     }
 
     try {
-      const res = await authFetch("https://mealpal-backend-emoq.onrender.com/api/vendor/profile", {
+      const res = await authFetch(`${API_BASE}/api/vendor/profile`, {
         method: "PUT",
         body: formData,
       });
@@ -147,9 +147,7 @@ function VendorDashboard() {
     formData.append("name", form.name);
     formData.append("price", form.price);
     
-    // Fixed: Use the correct vendor ID from JWT token (should be "6883110e41d32f103ae90cd8b")
     const vendorId = userId;
-    console.log("Using vendor ID:", vendorId);
     
     if (!vendorId) {
       toast.error("Vendor ID not found. Please log in again.");
@@ -171,17 +169,11 @@ function VendorDashboard() {
     }
 
     // Debug logging
-    console.log("Submitting meal with data:");
-    console.log("- name:", form.name);
-    console.log("- price:", form.price);
-    console.log("- vendorId:", vendorId);
-    console.log("- image file:", form.imageFile);
-    console.log("- editing ID:", form.editingId);
 
     try {
       const endpoint = form.editingId
-        ? `https://mealpal-backend-emoq.onrender.com/api/meals/${form.editingId}`
-        : "https://mealpal-backend-emoq.onrender.com/api/meals";
+        ? `${API_BASE}/api/meals/${form.editingId}`
+        : `${API_BASE}/api/meals`;
       const method = form.editingId ? "PUT" : "POST";
 
       const res = await authFetch(endpoint, {
@@ -189,7 +181,6 @@ function VendorDashboard() {
         body: formData,
       });
 
-      console.log("Response status:", res.status);
 
       if (!res.ok) {
         const errorText = await res.text();
@@ -199,7 +190,6 @@ function VendorDashboard() {
       }
 
       const data = await res.json();
-      console.log("Success response:", data);
 
       if (res.ok) {
         setMeals((prev) =>
@@ -233,7 +223,7 @@ function VendorDashboard() {
     if (!window.confirm("Are you sure you want to delete this meal?")) return;
 
     try {      
-      const res = await authFetch(`https://mealpal-backend-emoq.onrender.com/api/meals/${id}`, {
+      const res = await authFetch(`${API_BASE}/api/meals/${id}`, {
         method: "DELETE",
       });
       
@@ -252,133 +242,96 @@ function VendorDashboard() {
   };
 
   if (loading) {
-    return <p className="text-center mt-20 text-ink-soft">Loading Dashboard...</p>;
+    return <Page><Body><Loading label="Loading your dashboard…" /></Body></Page>;
   }
 
   return (
-    <section className="min-h-screen bg-white py-16 px-4">
-      <div className="max-w-4xl mx-auto">
-        <h2 className="text-3xl font-bold text-pepper mb-6">{vendorName}'s Dashboard</h2>
-        
-        {/* 🧑🏽‍🍳 Profile Section */}
-        <div className="bg-white border border-ink p-6 border-2 border-ink mb-10">
-          <h3 className="text-xl font-semibold mb-4">Vendor Profile</h3>
-          <textarea
-            name="description"
-            value={profile.description}
-            onChange={handleProfileChange}
-            rows={3}
-            placeholder="Describe your food service..."
-            className="w-full border px-3 py-2 mb-4"
-          />
-          <input type="file" name="coverImage" onChange={handleProfileChange} accept="image/*" />
-          {coverPreview && (
-            <img
-              src={coverPreview}
-              alt="Cover Preview"
-              className="w-full h-40 object-cover mt-4"
-            />
-          )}
-          <button
-            onClick={handleSaveProfile}
-            disabled={isSavingProfile}
-            className="mt-4 bg-pepper text-white py-2 px-6 hover:bg-pepper-dark transition"
-          >
-            {isSavingProfile ? "Saving..." : "Save Profile"}
-          </button>
+    <Page tint>
+      <PageHead title={vendorName} sub="Your menu, your profile and today's orders.">
+        <Link to={`/vendor/${encodeURIComponent(vendorName)}`} className="btn-plain">See my public page</Link>
+      </PageHead>
+      <Body>
+        <div className="grid lg:grid-cols-12 gap-8 items-start">
+          {/* Add or edit a meal */}
+          <form onSubmit={handleAddOrEditMeal} className="lg:col-span-5 bg-white border-3 border-ink p-6 space-y-4 lg:sticky lg:top-24">
+            <h2 className="font-wide font-black text-2xl tracking-tight">{form.editingId ? "Edit meal" : "Add a meal"}</h2>
+            <label className="block">
+              <span className="block font-bold mb-2">Meal name</span>
+              <input type="text" name="name" value={form.name} onChange={handleMealChange} placeholder="Jollof rice and chicken" className="field" required />
+            </label>
+            <label className="block">
+              <span className="block font-bold mb-2">Price (₦)</span>
+              <input type="number" name="price" min="0" inputMode="numeric" value={form.price} onChange={handleMealChange} placeholder="1500" className="field" required />
+            </label>
+            <label className="block">
+              <span className="block font-bold mb-2">Photo {form.editingId && <span className="font-normal text-ink-soft">(leave empty to keep the current one)</span>}</span>
+              <input type="file" name="imageFile" accept="image/*" onChange={handleMealChange} className="field py-2" required={!form.editingId} />
+            </label>
+            {previewURL && <img src={previewURL} alt="Selected meal photo" className="w-full aspect-[4/3] object-cover border-2 border-ink" />}
+            <div className="flex gap-3">
+              <button type="submit" disabled={isSubmittingMeal} className="btn-pepper flex-1 disabled:opacity-50">
+                {isSubmittingMeal ? "Saving…" : form.editingId ? "Save changes" : "Add to menu"}
+              </button>
+              {form.editingId && (
+                <button type="button" className="btn-plain" onClick={() => { setForm({ name: "", price: "", imageFile: null, editingId: null }); setPreviewURL(""); }}>
+                  Cancel
+                </button>
+              )}
+            </div>
+          </form>
+
+          {/* Current menu */}
+          <section className="lg:col-span-7" aria-labelledby="menu-title">
+            <h2 id="menu-title" className="font-wide font-black text-2xl tracking-tight mb-4">Your menu</h2>
+            {meals.length === 0 ? (
+              <Empty title="No meals yet." body="Add your first meal and students at your school will see it straight away." />
+            ) : (
+              <ul className="space-y-3">
+                {meals.map((meal) => (
+                  <li key={meal._id} className="bg-white border-3 border-ink flex">
+                    <div className="w-24 sm:w-28 shrink-0 border-r-3 border-ink">
+                      <MealImage src={meal.img || meal.imageURL} name={meal.name} compact />
+                    </div>
+                    <div className="p-4 flex-1 min-w-0 flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="font-bold text-lg leading-tight break-words">{meal.name}</h3>
+                        <p className="font-wide font-black">{naira(meal.price)}</p>
+                      </div>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => handleEditMeal(meal)} className="btn-plain py-2 px-4">Edit</button>
+                        <button type="button" onClick={() => handleDeleteMeal(meal._id)} className="btn py-2 px-4 bg-white text-pepper-dark hover:bg-plantain-50">Delete</button>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {/* Public profile */}
+            <div className="mt-10 bg-white border-3 border-ink p-6 space-y-4">
+              <h2 className="font-wide font-black text-2xl tracking-tight">Your public profile</h2>
+              <label className="block">
+                <span className="block font-bold mb-2">About your kitchen</span>
+                <textarea name="description" value={profile.description} onChange={handleProfileChange} rows={3} placeholder="What you cook, where to find you, opening hours" className="field" />
+              </label>
+              <label className="block">
+                <span className="block font-bold mb-2">Cover photo</span>
+                <input type="file" name="coverImage" onChange={handleProfileChange} accept="image/*" className="field py-2" />
+              </label>
+              {coverPreview && <img src={coverPreview} alt="Cover photo preview" className="w-full aspect-[16/7] object-cover border-2 border-ink" />}
+              <button onClick={handleSaveProfile} disabled={isSavingProfile} className="btn-ink disabled:opacity-50">
+                {isSavingProfile ? "Saving…" : "Save profile"}
+              </button>
+            </div>
+          </section>
         </div>
 
-        {/* 🍽️ Meal Upload/Edit Form */}
-        <form
-          onSubmit={handleAddOrEditMeal}
-          className="bg-plantain-50 p-6 border-2 border-ink mb-10 space-y-4"
-        >
-          <h3 className="text-xl font-semibold mb-2">
-            {form.editingId ? "Edit Meal" : "Upload a New Meal"}
-          </h3>
-          <input
-            type="text"
-            name="name"
-            value={form.name}
-            onChange={handleMealChange}
-            placeholder="Meal Name"
-            className="field"
-            required
-          />
-          <input
-            type="number"
-            name="price"
-            value={form.price}
-            onChange={handleMealChange}
-            placeholder="Price (₦)"
-            className="field"
-            required
-          />
-          <input
-            type="file"
-            name="imageFile"
-            accept="image/*"
-            onChange={handleMealChange}
-            className="field"
-            required={!form.editingId} // Make required only for new meals
-          />
-          {previewURL && (
-            <img
-              src={previewURL}
-              alt="Preview"
-              className="w-40 h-40 object-cover border"
-            />
-          )}
-          <button
-            type="submit"
-            disabled={isSubmittingMeal}
-            className="w-full bg-pepper text-white py-2 hover:bg-pepper-dark transition"
-          >
-            {form.editingId ? "Update Meal" : isSubmittingMeal ? "Uploading..." : "Add Meal"}
-          </button>
-        </form>
-
-        {/* 🍽️ Uploaded Meals */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-12">
-          {meals.length === 0 ? (
-            <p className="text-ink-soft italic">No meals uploaded yet.</p>
-          ) : (
-            meals.map((meal) => (
-              <div key={meal._id} className="bg-plantain-100 p-4 border-2 border-ink relative">
-                <img
-                  src={meal.img || meal.imageURL}
-                  alt={meal.name}
-                  className="w-full h-40 object-cover"
-                />
-                <h4 className="text-lg font-bold mt-2">{meal.name}</h4>
-                <p className="text-sm text-ink-soft">Vendor: {meal.vendor?.name || vendorName}</p>
-                <p className="text-pepper font-semibold">₦{meal.price}</p>
-                <div className="flex justify-end mt-2 gap-2">
-                  <button
-                    onClick={() => handleEditMeal(meal)}
-                    className="text-sm px-3 py-1 bg-blue-500 text-white hover:bg-blue-600 transition"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => handleDeleteMeal(meal._id)}
-                    className="text-sm px-3 py-1 bg-pepper text-white hover:bg-pepper-dark transition"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* 📦 Vendor Orders */}
-        <div className="mt-10">
-          <h3 className="text-xl font-semibold mb-4">Orders</h3>
-          <VendorOrders vendorName={vendorName} />
-        </div>
-      </div>
-    </section>
+        <section className="mt-14" aria-labelledby="orders-title">
+          <h2 id="orders-title" className="font-wide font-black text-3xl tracking-tight mb-6">Orders</h2>
+          <VendorOrders vendorName={vendorName} embedded />
+        </section>
+      </Body>
+    </Page>
   );
 }
 

@@ -15,6 +15,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import VendorDirectory from "./pages/VendorDirectory";
 import VendorOrders from "./pages/VendorOrders"; 
 import { useAuth } from "./context/AuthContext";
+import { API_BASE } from "./utils/config";
 
 function AppWrapper() {
   const { user } = useAuth();
@@ -25,8 +26,7 @@ function AppWrapper() {
   useEffect(() => {
     const warmBackend = async () => {
       try {
-        await fetch("https://mealpal-backend-emoq.onrender.com/?ping=true");
-        console.log("✅ Backend is awake");
+        await fetch(`${API_BASE}/?ping=true`);
       } catch (error) {
         console.warn("⚠️ Failed to ping backend:", error);
       }

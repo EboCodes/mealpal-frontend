@@ -2,6 +2,8 @@ import { useParams } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { useEffect, useState } from "react";
 import { authFetch } from "../utils/api";
+import { API_BASE } from "../utils/config";
+import { Page, Body, Empty, Loading, MealImage, MealCard } from "../components/ui/kit";
 
 function VendorProfile() {
   const { name } = useParams();
@@ -25,7 +27,7 @@ function VendorProfile() {
       const school = user?.school;
 
       // Fetch meals filtered by school (more efficient)
-      const mealRes = await fetch(`https://mealpal-backend-emoq.onrender.com/api/meals?limit=100${school ? `&school=${school}` : ''}`);
+      const mealRes = await fetch(`${API_BASE}/api/meals?limit=100${school ? `&school=${school}` : ''}`);
       
       if (!mealRes.ok) {
         throw new Error(`Failed to fetch meals: ${mealRes.status}`);
@@ -34,8 +36,6 @@ function VendorProfile() {
       const mealData = (await mealRes.json()).meals || [];
       
       // Debug: log what we got
-      console.log("Fetched meals:", mealData);
-      console.log("Looking for vendor:", vendorName);
       
       // Filter meals by vendor name - handle both string and object cases
       const filteredMeals = mealData.filter(meal => {
@@ -50,15 +50,13 @@ function VendorProfile() {
         return false;
       });
 
-      console.log("Filtered meals:", filteredMeals);
       setMeals(filteredMeals);
 
       // Fetch vendor profile
-      const profileRes = await fetch(`https://mealpal-backend-emoq.onrender.com/api/vendor/${encodeURIComponent(vendorName)}`);
+      const profileRes = await fetch(`${API_BASE}/api/vendor/${encodeURIComponent(vendorName)}`);
       
       if (profileRes.ok) {
         const profileData = await profileRes.json();
-        console.log("Vendor profile data:", profileData);
         setVendorInfo(profileData);
       } else {
         console.warn("Vendor profile not found, using default info");
@@ -93,7 +91,7 @@ function VendorProfile() {
     setRating(star);
     setSubmitted(true);
     try {
-      const res = await authFetch(`https://mealpal-backend-emoq.onrender.com/api/vendor/${encodeURIComponent(vendorName)}/rate`, {
+      const res = await authFetch(`${API_BASE}/api/vendor/${encodeURIComponent(vendorName)}/rate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ rating: star }),
@@ -110,117 +108,75 @@ function VendorProfile() {
     }
   };
 
+  const displayName = vendorInfo?.name || vendorName;
+
   if (loading) {
-    return (
-      <div className="py-16 px-4 bg-white text-center min-h-screen">
-        <div className="max-w-3xl mx-auto">
-          <p className="text-ink-soft">Loading vendor profile...</p>
-        </div>
-      </div>
-    );
+    return <Page><Body><Loading label="Loading vendor…" /></Body></Page>;
   }
 
   if (error && !vendorInfo) {
     return (
-      <div className="py-16 px-4 bg-white text-center min-h-screen">
-        <div className="max-w-3xl mx-auto">
-          <p className="text-pepper">Error loading vendor profile: {error}</p>
-          <button 
-            onClick={fetchVendorData}
-            className="mt-4 bg-pepper text-white px-4 py-2 hover:bg-pepper-dark"
-          >
-            Try Again
-          </button>
-        </div>
-      </div>
+      <Page>
+        <Body>
+          <Empty
+            title="We couldn't load this vendor."
+            body="Check your connection and try again."
+            action={<button onClick={fetchVendorData} className="btn-pepper">Try again</button>}
+          />
+        </Body>
+      </Page>
     );
   }
 
   return (
-    <section className="py-16 px-4 bg-white text-center min-h-screen">
-      <div className="max-w-3xl mx-auto mb-10">
-        <img
-          src={
-            vendorInfo?.coverImage ||
-            `https://images.unsplash.com/photo-1507048331197-7d4ac70811cf?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8Y29va2luZ3xlbnwwfHwwfHx8MA%3D%3D`
-          }
-          alt={vendorName}
-          className="w-full h-48 object-cover border-2 border-ink"
-        />
-        <h2 className="text-3xl font-bold text-pepper mt-4">
-          {vendorInfo?.name || vendorName}'s Profile
-        </h2>
-        <p className="text-ink-soft mb-2 italic">
-          {vendorInfo?.description ||
-            `Delicious meals by ${vendorName}. Enjoy tasty student-friendly dishes!`}
-        </p>
-
-        {/* ⭐ Rating */}
-        <div className="mt-4">
-          <h3 className="text-lg font-semibold mb-2">Rate this Vendor</h3>
-          <div className="flex justify-center gap-2">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <button
-                key={star}
-                onClick={() => handleRate(star)}
-                className={`text-3xl ${ rating >= star ? "text-pepper" : "text-ink/20" } hover:text-pepper transition-colors`}
-              >
-                ★
-              </button>
-            ))}
+    <Page tint>
+      <header className="bg-white border-b-3 border-ink">
+        <div className="max-w-6xl mx-auto grid md:grid-cols-12">
+          <div className="md:col-span-5 aspect-[16/10] md:aspect-auto md:min-h-[320px] border-b-3 md:border-b-0 md:border-r-3 border-ink">
+            <MealImage src={vendorInfo?.coverImage} name={displayName} />
           </div>
-          {submitted && (
-            <p className="mt-2 text-green-600 font-medium">Thanks for rating!</p>
-          )}
-          {vendorInfo?.averageRating !== undefined && (
-            <p className="mt-1 text-sm text-ink-soft">
-              Average Rating: ⭐ {vendorInfo.averageRating.toFixed(1)}/5
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* 🍽 Meals */}
-      <div className="max-w-6xl mx-auto">
-        <h3 className="text-2xl font-bold text-pepper mb-6">
-          Meals by {vendorInfo?.name || vendorName}
-        </h3>
-
-        {meals.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
-            {meals.map((meal) => (
-              <div
-                key={meal._id}
-                className="bg-plantain-50 border-2 border-ink transition overflow-hidden"
-              >
-                <img
-                  src={meal.img || meal.imageURL}
-                  alt={meal.name}
-                  className="w-full h-48 object-cover"
-                />
-                <div className="p-4 text-left">
-                  <h3 className="text-xl font-semibold text-ink">
-                    {meal.name}
-                  </h3>
-                  <p className="text-sm text-ink-soft mb-2">
-                    by {meal.vendor?.name || vendorName}
-                  </p>
-                  <span className="font-bold text-pepper">₦{meal.price}</span>
+          <div className="md:col-span-7 p-6 md:p-10 flex flex-col justify-center gap-4">
+            <h1 className="font-wide font-black text-4xl md:text-5xl tracking-tight leading-[0.95] break-words">{displayName}</h1>
+            <p className="text-lg max-w-xl">{vendorInfo?.description || "This vendor hasn't added a description yet."}</p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <p className="font-bold">
+                {typeof vendorInfo?.averageRating === "number" && vendorInfo.averageRating > 0
+                  ? `Rated ${vendorInfo.averageRating.toFixed(1)} / 5`
+                  : "No ratings yet"}
+              </p>
+              <div className="flex items-center gap-1" role="group" aria-label="Rate this vendor">
+                {[1, 2, 3, 4, 5].map((star) => (
                   <button
-                    onClick={() => addToCart(meal)}
-                    className="block w-full mt-3 bg-pepper text-white px-4 py-2 hover:bg-pepper-dark text-sm"
+                    key={star}
+                    type="button"
+                    onClick={() => handleRate(star)}
+                    aria-label={`Rate ${star} out of 5`}
+                    aria-pressed={rating >= star}
+                    className={`w-11 h-11 text-3xl leading-none ${rating >= star ? "text-pepper" : "text-ink/25"} hover:text-pepper transition-colors`}
                   >
-                    Order Now
+                    ★
                   </button>
-                </div>
+                ))}
               </div>
-            ))}
+              {submitted && <p className="font-semibold" role="status">Thanks for rating.</p>}
+            </div>
           </div>
+        </div>
+      </header>
+
+      <Body>
+        <h2 className="font-wide font-black text-3xl md:text-4xl tracking-tight mb-8">On the menu</h2>
+        {meals.length > 0 ? (
+          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {meals.map((meal) => (
+              <MealCard key={meal._id} meal={meal} onAdd={() => addToCart(meal)} />
+            ))}
+          </ul>
         ) : (
-          <p className="text-ink-soft italic">No meals available from this vendor.</p>
+          <Empty title="No meals listed yet." body="This vendor hasn't added their menu." />
         )}
-      </div>
-    </section>
+      </Body>
+    </Page>
   );
 }
 
